@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Python Playground</title>
+<script src="https://cdn.jsdelivr.net/npm/brython@3.11.0/brython.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/brython@3.11.0/brython_stdlib.js"></script>
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: Arial, sans-serif;
+    background: #160d24;
+    color: #f3e8ff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 20px;
+    min-height: 100vh;
+  }
+
+  h1 {
+    color: #a855f7;
+    margin-bottom: 20px;
+    text-shadow: 0 0 12px rgba(168, 85, 247, 0.35);
+  }
+
+  textarea {
+    width: 600px;
+    max-width: 100%;
+    height: 250px;
+    background: #241334;
+    color: #f3e8ff;
+    border: 1px solid #4c2a68;
+    border-radius: 10px;
+    padding: 14px;
+    font-family: monospace;
+    font-size: 14px;
+    resize: vertical;
+    outline: none;
+  }
+
+  textarea:focus {
+    border-color: #a855f7;
+    box-shadow: 0 0 12px rgba(168, 85, 247, 0.2);
+  }
+
+  button {
+    margin-top: 12px;
+    padding: 10px 22px;
+    background: #a855f7;
+    border: none;
+    border-radius: 8px;
+    color: #ffffff;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  button:hover {
+    background: #c084fc;
+    transform: translateY(-2px);
+  }
+
+  #output {
+    margin-top: 20px;
+    width: 600px;
+    max-width: 100%;
+    min-height: 150px;
+    background: #241334;
+    border: 1px solid #4c2a68;
+    border-radius: 10px;
+    padding: 14px;
+    white-space: pre-wrap;
+    font-family: monospace;
+    font-size: 14px;
+    color: #d8b4fe;
+  }
+
+  #commandsBtn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #fbbf24;
+    color: #422006;
+    font-weight: bold;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  #commandsBtn:hover {
+    background: #fcd34d;
+  }
+
+  #commandsList {
+    display: none;
+    position: fixed;
+    top: 65px;
+    right: 20px;
+    background: #241334;
+    color: #f3e8ff;
+    padding: 15px;
+    border: 1px solid #6b3f8c;
+    border-radius: 10px;
+    width: 270px;
+    font-size: 14px;
+    line-height: 1.7;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  }
+
+  @media (max-width: 700px) {
+    body {
+      padding: 80px 15px 20px;
+    }
+
+    #commandsBtn {
+      top: 15px;
+      right: 15px;
+    }
+
+    #commandsList {
+      top: 60px;
+      right: 15px;
+      width: calc(100% - 30px);
+    }
+  }
+</style>
+</head>
+
+<body onload="brython()">
+
+<h1>Python Playground</h1>
+
+<textarea id="code" placeholder='Type Python code here:
+x = 10
+y = 20
+print("Sum:", x+y)
+name = input("Enter your name: ")
+print("Hello", name)'></textarea>
+
+<button id="runBtn">Run</button>
+
+<div id="output"></div>
+
+<button id="commandsBtn">Commands</button>
+
+<div id="commandsList">
+  - print("text") → Display text<br>
+  - input("prompt") → Take user input<br>
+  - +, -, *, / → Simple math<br>
+  - Variables → Store values<br>
+  - Functions → def myFunc():<br>
+  - if, else, elif → Conditionals<br>
+  - for, while → Loops<br>
+  - Lists → [1,2,3]<br>
+  - Tuples → (1,2,3)<br>
+  - Dictionaries → {"key":"value"}
+</div>
+
+<script type="text/python">
+from browser import document
+from io import StringIO
+import sys
+
+def run_python(ev):
+    code = document["code"].value
+    buffer = StringIO()
+
+    sys.stdout = buffer
+    sys.stderr = buffer
+
+    try:
+        exec(code)
+        document["output"].text = buffer.getvalue()
+    except Exception as e:
+        document["output"].text = str(e)
+    finally:
+        sys.stdout = sys.__stdout__
+        sys.stderr = sys.__stderr__
+
+document["runBtn"].bind("click", run_python)
+
+def toggle_commands(ev):
+    commands = document["commandsList"]
+
+    if commands.style.display == "none":
+        commands.style.display = "block"
+    else:
+        commands.style.display = "none"
+
+document["commandsBtn"].bind("click", toggle_commands)
+</script>
+
+</body>
+</html>
